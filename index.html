@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador de función de transferencia con retroalimentación</title>
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+<header>
+  <h1>Función de transferencia con retroalimentación</h1>
+  <p>Mueve los valores y se dibujan en vivo la respuesta al escalón, el lugar de las raíces, Bode y Nyquist. Por defecto es un <b>lazo cerrado</b>: referencia → sumador Σ → PID → planta → sensor H(s) → retroalimentación. Pulsa <b>☰ Menú de bloques</b> para abrir la biblioteca tipo Simulink/Dorf: arrastra un bloque al tablero y se conecta solo. <b>Haz clic en un bloque</b> (sin arrastrarlo) para editar sus valores en una ventana emergente, cambiar el controlador o la entrada; si quitas el sumador o el sensor, el lazo se abre.</p>
+</header>
+
+<div class="sim-menu-bar">
+  <button id="menuButton" type="button" aria-expanded="false" aria-controls="blockMenu">
+    <span class="burger" aria-hidden="true">☰</span> Menú de bloques
+  </button>
+  <span class="sim-menu-title">Diagrama a bloques</span>
+  <span class="sim-menu-status"><span id="menuLoopState">✔ Lazo cerrado</span> · baja con el scroll para ver controles y gráficas</span>
+</div>
+
+<aside class="block-menu" id="blockMenu" aria-label="Menú de bloques" aria-hidden="true" inert>
+  <div class="block-menu-head">
+    <div>
+      <h2>Biblioteca de bloques</h2>
+      <p class="note">Abre una categoría y arrastra el elemento al diagrama, o tócalo para agregarlo. Si estás abajo en la página, usa el enlace «Diagrama» para volver al tablero.</p>
+    </div>
+    <button id="closeMenu" type="button" aria-label="Cerrar menú de bloques">×</button>
+  </div>
+  <nav class="menu-nav" aria-label="Ir a un panel">
+    <a href="#diagrama">Diagrama</a>
+    <a href="#controles">Controles</a>
+    <a href="#funcion-transferencia">Función de transferencia</a>
+    <a href="#respuesta">Respuesta</a>
+    <a href="#raices">Raíces</a>
+    <a href="#bode-panel">Bode</a>
+    <a href="#nyquist-panel">Nyquist</a>
+  </nav>
+  <div class="palette" id="palette"></div>
+</aside>
+
+<main>
+  <section aria-label="Controles" id="controles">
+    <h2>Regímenes de amortiguamiento</h2>
+    <div class="presets" id="presets"></div>
+
+    <h3>Planta G(s)</h3>
+    <div id="plantSliders"></div>
+
+    <h3>Controlador PID C(s)</h3>
+    <div id="pidSliders"></div>
+
+    <p class="note">La función de transferencia y el lugar de las raíces se actualizan
+      en vivo en los paneles de la derecha.</p>
+    <p class="note">El retardo del actuador (τ<sub>a</sub>) es la razón física de que una ganancia
+      demasiado alta termine oscilando: sin ese tercer polo, una planta de segundo orden
+      con control P se haría más oscilatoria pero nunca inestable.</p>
+  </section>
+
+  <div>
+    <section aria-label="Diagrama a bloques" id="diagrama" style="margin-bottom:16px">
+      <h2>Diagrama a bloques — lazo cerrado por defecto</h2>
+      <p class="note diagram-note">Ventana principal del simulador. El diagrama se desplaza con el scroll normal; solo la barra superior del menú queda fija.</p>
+      <div class="toolbar">
+        <label><input type="checkbox" id="snap" checked> Ajustar a la rejilla (snap)</label>
+        <button id="resetBoard" type="button">Restablecer lazo cerrado</button>
+        <span class="note"><b>Clic en un bloque:</b> editar valores · <b>Arrastrar:</b> mover. El lazo se abre si quitas o desactivas <b>Sumador Σ</b> o <b>Sensor H(s)</b>.</span>
+      </div>
+      <div id="board">
+        <svg id="wires" aria-hidden="true"></svg>
+      </div>
+      <p class="note" id="boardNote"></p>
+    </section>
+
+    <section aria-label="Función de transferencia" id="funcion-transferencia" style="margin-bottom:16px">
+      <h2>Función de transferencia — simbólica y numérica en vivo</h2>
+      <div class="tfgrid">
+        <div class="formula wide" id="formula"></div>
+        <div class="formula" id="formulaOpen"></div>
+        <div class="formula" id="formulaClosed"></div>
+      </div>
+      <p class="note" id="formulaNote"></p>
+    </section>
+
+    <div class="plots">
+    <section aria-label="Respuesta" id="respuesta">
+      <h2>Respuesta temporal — Scope r(t) / y(t)</h2>
+      <div id="regime">—</div>
+      <div class="note" id="regimeWhy"></div>
+      <canvas id="plot"></canvas>
+      <div class="legend">
+        <span><i class="sw" style="background:#f59e0b"></i>Referencia r(t) de la fuente</span>
+        <span><i class="sw" style="background:#38bdf8"></i>Salida y(t)</span>
+        <span><i class="sw" style="background:#34d399"></i>Banda ±2 %</span>
+        <button id="replay" type="button" class="primary">▶ Dibujar de nuevo</button>
+      </div>
+      <div class="metrics">
+        <div class="metric"><b id="mOver">—</b><span>Sobrepaso máximo</span></div>
+        <div class="metric"><b id="mRise">—</b><span>Tiempo de subida 10–90 %</span></div>
+        <div class="metric"><b id="mSettle">—</b><span>Establecimiento ±2 %</span></div>
+        <div class="metric"><b id="mErr">—</b><span>Error en estado estable</span></div>
+      </div>
+    </section>
+
+    <section aria-label="Lugar de las raíces" id="raices">
+      <h2>Lugar de las raíces — polos de lazo cerrado</h2>
+      <div id="locusState" style="font-size:20px;font-weight:800;margin:4px 0">—</div>
+      <div class="note" id="locusWhy"></div>
+      <div class="locus-tools" aria-label="Controles de zoom del lugar de las raíces">
+        <button id="locusZoomOut" type="button" aria-label="Alejar el lugar de las raíces">−</button>
+        <span id="locusZoomLevel" aria-live="polite">100 %</span>
+        <button id="locusZoomIn" type="button" aria-label="Acercar el lugar de las raíces">+</button>
+        <button id="locusResetView" type="button">Restablecer vista</button>
+        <span class="note">Rueda o pellizco: zoom · arrastrar: desplazar · doble clic: acercar</span>
+      </div>
+      <canvas id="locus" tabindex="0" role="img"
+        aria-label="Gráfica interactiva del lugar de las raíces. Usa la rueda o el pellizco para acercar, arrastra para desplazar y pulsa cero para restablecer la vista."></canvas>
+      <div class="legend">
+        <span>✕ polos de lazo abierto (μ=0)</span>
+        <span>○ ceros</span>
+        <span><i class="sw" style="background:#38bdf8"></i>ramas al crecer μ</span>
+        <span>● polos actuales (μ=1)</span>
+      </div>
+      <div id="poleList"></div>
+      <p class="note">μ multiplica la ganancia de lazo L(s): cada rama nace en un polo de
+        lazo abierto (✕) y camina hacia un cero (○) o al infinito. Si una rama cruza el
+        eje imaginario al semiplano derecho (rojo), el lazo se vuelve inestable.</p>
+    </section>
+    </div>
+
+    <div class="plots" style="margin-top:16px">
+    <section aria-label="Diagrama de Bode" id="bode-panel">
+      <h2>Bode de L(s) — magnitud y fase</h2>
+      <div id="marginState" style="font-size:20px;font-weight:800;margin:4px 0">—</div>
+      <div class="note" id="marginWhy"></div>
+      <canvas id="bode"></canvas>
+      <div class="metrics" style="grid-template-columns:repeat(2,1fr)">
+        <div class="metric"><b id="mGM">—</b><span>Margen de ganancia</span></div>
+        <div class="metric"><b id="mPM">—</b><span>Margen de fase</span></div>
+        <div class="metric"><b id="mWgc">—</b><span>ω cruce de ganancia |L|=1</span></div>
+        <div class="metric"><b id="mWpc">—</b><span>ω cruce de fase −180°</span></div>
+      </div>
+      <p class="note">Margen de fase: cuánto puede atrasarse la fase en ω<sub>gc</sub> antes de
+        inestabilizar. Margen de ganancia: cuánto puede crecer la ganancia en ω<sub>pc</sub>.
+        Regla práctica sana: PM &gt; 30–45° y GM &gt; 6 dB.</p>
+    </section>
+
+    <section aria-label="Diagrama de Nyquist" id="nyquist-panel">
+      <h2>Nyquist de L(jω)</h2>
+      <div style="font-size:20px;font-weight:800;margin:4px 0">El punto crítico −1</div>
+      <div class="note">Si la curva rodea el −1 (cruz roja), el lazo cerrado es inestable
+        (con la planta de lazo abierto estable). Azul: ω &gt; 0 · naranja: ω &lt; 0.</div>
+      <canvas id="nyquist"></canvas>
+      <p class="note" id="nyquistNote"></p>
+    </section>
+    </div>
+  </div>
+</main>
+
+<dialog id="blockEditor" aria-labelledby="blockEditorTitle"></dialog>
+
+<footer>
+  Modelo: planta de segundo orden con retardo de actuador, controlador PID con derivada filtrada,
+  retroalimentación con sensor H editable (por defecto H = 1) e integración RK4 (paso de 1 ms, 12 s). La biblioteca incluye
+  fuentes, bloques continuos y discretos, discontinuidades, operaciones matemáticas y sumideros tipo Simulink/Dorf.
+  El diagrama arranca en lazo cerrado; sin sumador + sensor el lazo queda abierto: nadie mide ni resta la salida, así que el error no se corrige.
+</footer>
+
+<script src="js/01-parametros-y-formulas.js"></script>
+<script src="js/02-bloques-y-menu.js"></script>
+<script src="js/03-simulacion.js"></script>
+<script src="js/04-grafica-temporal.js"></script>
+<script src="js/05-raices-bode-nyquist.js"></script>
+<script src="js/06-arranque.js"></script>
+</body>
+</html>
