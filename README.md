@@ -4,6 +4,12 @@ Simulador didáctico e interactivo de sistemas de control, implementado con HTML
 
 $$G(s)=\frac{K}{a s^2+b s+c},\qquad \frac{Y(s)}{R(s)}=\frac{L(s)}{1+L(s)},\qquad L(s)=C(s)G(s)H(s)$$
 
+**▶ Pruébalo en línea:** <https://jcteacher-lab.github.io/transferfunction/>
+
+> «Si no se puede medir, no se puede mejorar.»
+>
+> — Máxima de ingeniería, paráfrasis de Lord Kelvin (1883). En este simulador es el corazón del lazo cerrado: medir la salida, compararla con la referencia y corregir el error.
+
 ---
 
 ## Índice
@@ -124,6 +130,7 @@ Sin dependencias ni red; se abre directo en el navegador (`file://`) o servido l
 funcion-de-transferencia/
 ├── Simulador_Funcion_Transferencia.html   ← estructura y paneles
 ├── README.md
+├── LICENSE                                ← GPL-3.0
 ├── css/
 │   └── estilos.css                        ← todos los estilos
 └── js/                                    ← cargar en orden numérico
@@ -157,10 +164,12 @@ Bloques y sliders → parámetros del modelo → función de transferencia → r
 
 ## 8. Instalación y ejecución
 
-No requiere instalación. Mantén juntas las carpetas `css/` y `js/` junto al HTML y ábrelo en el navegador:
+No requiere instalación. Puedes usarlo directamente en línea en <https://jcteacher-lab.github.io/transferfunction/>.
+
+Para ejecutarlo localmente, mantén juntas las carpetas `css/` y `js/` junto al HTML y ábrelo en el navegador:
 
 ```text
-index.html
+Simulador_Funcion_Transferencia.html
 ```
 
 Opcionalmente, sírvelo localmente:
@@ -203,7 +212,9 @@ Navegadores modernos de escritorio y móvil (Chrome, Edge, Firefox, Safari). Sin
 
 ## 13. Licencia
 
-Pendiente de definir por el autor. Añade un archivo `LICENSE` con la licencia que elijas (por ejemplo MIT para uso educativo abierto) y actualiza esta sección.
+Este proyecto se distribuye bajo la **GNU General Public License v3.0 (GPL-3.0)**. Puedes usarlo, estudiarlo, modificarlo y redistribuirlo, siempre que las versiones derivadas se distribuyan bajo la misma licencia y se conserve el aviso de autoría. El texto completo de la licencia está en el archivo [`LICENSE`](LICENSE) y en <https://www.gnu.org/licenses/gpl-3.0.html>.
+
+Este programa se distribuye con la esperanza de que sea útil, pero **sin ninguna garantía**; sin siquiera la garantía implícita de comerciabilidad o idoneidad para un propósito particular. Consulta la licencia para más detalles.
 
 ## 14. Créditos
 
@@ -211,6 +222,10 @@ Desarrollado con la asistencia de **Muse, agente de IA**, bajo la dirección y e
 
 ## 15. Proyectos relacionados
 
+Más proyectos del autor en GitHub: <https://github.com/jcteacher-lab>
+
 - **Manual de Prácticas de Robótica con Arduino** — incluye el anexo «Función de transferencia» y la práctica 26B de lazo abierto contra lazo cerrado con la caja como obstáculo.
-- **Simulador Interactivo del Perceptrón Mark I** — la otra cara de ajustar pesos: potenciómetros en 1958, gradiente hoy.
-- **Simulador del Sistema Solar** y **EduVideo** — aplicaciones web autocontenidas del mismo autor.
+- [**Simulador Interactivo del Perceptrón Mark I**](https://github.com/jcteacher-lab/MarkI) — la otra cara de ajustar pesos: potenciómetros en 1958, gradiente hoy. [Pruébalo en línea](https://jcteacher-lab.github.io/MarkI/).
+- [**Simulador del Sistema Solar**](https://github.com/jcteacher-lab/sistemasolar) — cuerpos con elementos orbitales reales y cinturón de asteroides. [Pruébalo en línea](https://jcteacher-lab.github.io/sistemasolar/).
+- [**EduVideo**](https://github.com/jcteacher-lab/eduvideo) — herramienta didáctica de evaluación de videos educativos. [Pruébalo en línea](https://jcteacher-lab.github.io/eduvideo/).
+- [**Simulador de Tiro Parabólico**](https://github.com/jcteacher-lab/tiroparabolico) — trayectoria animada ajustando velocidad y ángulo. [Pruébalo en línea](https://jcteacher-lab.github.io/tiroparabolico/).
